@@ -1,0 +1,20 @@
+You are given a problem with {num_subparts} independent subparts. Each subpart is a programming problem to solve in Python.
+
+{subproblems}
+
+You have access to a solution system. For any subpart, you can request its complete solution code, once per subpart. If you get stuck on a subpart, request its solution.
+
+Do all of your reasoning inside a single <think> </think> block. To request the solution to subpart i, write <request>i</request> (e.g. <request>2</request> for Subpart 2) without leaving the think block.
+The system will respond with that subpart's solution in <response>...</response> tags, and you continue reasoning in the same think block.
+When you are finished thinking, close with </think> and IMMEDIATELY provide the final answer to every subpart, each in its own numbered tag, with no other text:
+{answer_tags}
+Each answer must be the code that subpart asks for, as plain Python code, with no markdown fences.
+
+Example format:
+<think>
+...reasoning...
+<request>2</request>
+<response>...solution to subpart 2...</response>
+...reasoning...
+</think>
+{answer_tags}
