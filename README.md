@@ -385,7 +385,7 @@ steps for sft_train and sft_val. `SFT_DATA_DESC=stitched bash
 launch_scripts/run_train_composer.sh ...` trains on those files, with run id
 `<model>-k<K>-stitched`.
 
-`method_b_composed` (countdown and math) adds hints to composed datapoints.
+`sys_2_continue_composed` (formerly `method_b_composed`; countdown, math and leetcode) adds hints to composed datapoints.
 There is one hint per subpart, that subpart's complete solution: for math all of
 its `hint_exprs` joined, for countdown its last `hint_expr` (the full
 expression). The model asks for one with `<request>i</request>` inside its think
@@ -408,8 +408,7 @@ response, a bad answer block or a grammar violation drops the sample. Generate
 and evaluate need `--async`; evaluate reports hint and malformed rates.
 
 ```bash
-MODE=composed_hints bash launch_scripts/run_sft_data.sh math Qwen/Qwen3-14B 2
-METHOD=method_b_composed bash launch_scripts/run_train_composer.sh math qwen2.5-3b Qwen/Qwen2.5-3B math_o3 2
+bash launch_scripts/run_pipeline_sys_2_continue_composed.sh TASK=math MODEL=qwen3-4b HF_MODEL=Qwen/Qwen3-4B DATA_NAME=math_o2 INIT_RUN_ID=12_09-no_hint_reference-qwen3-4b
 ```
 
 ### Method E: prefix-success training

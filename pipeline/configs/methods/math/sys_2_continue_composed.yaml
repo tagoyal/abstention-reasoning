@@ -1,12 +1,12 @@
 # sys_2_continue over composed datapoints (K problems, <answer_i> tags; see
-# baseline_composed). One hint per subpart: the subpart's complete solution
+# no_hint_reference_composed). One hint per subpart: the subpart's complete solution
 # (all of its hint_exprs joined). The model names the subpart it wants with
 # <request>i</request>; ids outside 1..K are malformed, and asking for a
 # subpart already given gets "No more hints available." (an exhausted
 # request). max_hints is set to K from --compose-k.
-# Reward: min over subparts (all K must be correct), then the hint penalty
+# Reward: mean over subparts (compose_aggregate; min optional), then the hint penalty
 # for the total number of hints used (verl/recipe/shared/composed_reward.py).
-template_variant: method_b_composed
+template_variant: sys_2_continue_composed
 composed: true
 reward_function: compute_score_hint
 multi_turn: true

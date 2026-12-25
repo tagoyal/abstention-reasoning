@@ -481,8 +481,8 @@ class SelfAbstentionLaunchTests(unittest.TestCase):
         self.assertFalse(any(a.startswith(("allow_hint=", "+custom_reward_function.reward_kwargs.hint_penalty"))
                              for a in cmd))
 
-    def test_composed_method_b_requests_subparts(self):
-        cmd, _ = self.launch("method_b_composed", compose_k=2)
+    def test_composed_sys_2_continue_requests_subparts(self):
+        cmd, _ = self.launch("sys_2_continue_composed", compose_k=2)
         self.assertEqual(cmd[1:3], ["-m", "recipe.methods.utils.main"])
         self.assertIn("+method.params.max_hints=2", cmd)
         self.assertIn("+method.params.reward_function=compute_score", cmd)

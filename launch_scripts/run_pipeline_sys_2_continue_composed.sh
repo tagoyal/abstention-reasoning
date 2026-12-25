@@ -1,5 +1,5 @@
 #!/bin/bash
-# Full composed sys_2_continue (method_b_composed) pipeline: K problems per datapoint,
+# Full composed sys_2_continue (sys_2_continue_composed) pipeline: K problems per datapoint,
 # answered in <answer_i> tags; mid-thought the model may write <request>i</request> to get
 # subpart i's complete solution (once per subpart). math, countdown and leetcode.
 #   create_prompts -> sft_generate -> train_sft -> train_rl -> evaluate
@@ -39,9 +39,9 @@
 #   TOTAL_STEPS=N            train_rl steps (default: 400)
 #   EVAL_SPLIT=NAME          prompts split evaluate runs on (default: eval)
 #   RUN_ID_SFT=ID            SFT run folder and wandb name that train_sft writes and train_rl
-#                            starts from (default: MM_DD-method_b_composed-<MODEL>-k<K>, today's date)
+#                            starts from (default: MM_DD-sys_2_continue_composed-<MODEL>-k<K>, today's date)
 #   RUN_ID_RL=ID             RL run folder and wandb name that train_rl writes and evaluate reads
-#                            (default: MM_DD-method_b_composed-<MODEL>-k<K>-<shape>-p<HINT_PENALTY>
+#                            (default: MM_DD-sys_2_continue_composed-<MODEL>-k<K>-<shape>-p<HINT_PENALTY>
 #                            -a<ALPHA>_b<BASE>-<COMPOSE_AGGREGATE>, today's date)
 # RL lengths come from the method (verl/recipe/methods/sys_2_continue.py): think_budget
 # 2048*K of the model's own tokens, response (2048 + 2048 hint text)*K; evaluate reads them
@@ -114,7 +114,7 @@ for required in TASK MODEL HF_MODEL DATA_NAME; do
   fi
 done
 
-METHOD="method_b_composed"
+METHOD="sys_2_continue_composed"
 case "${TASK}" in
   math|countdown|leetcode) ;;
   *) echo "${METHOD} supports only math, countdown and leetcode (got: ${TASK})" >&2; exit 1 ;;

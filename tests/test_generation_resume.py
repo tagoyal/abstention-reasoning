@@ -407,7 +407,7 @@ class GenerationResumeTests(unittest.TestCase):
         save_json(self.prompts, self.rows)
         options = {
             "task": get_task("countdown"),
-            "method_name": "method_b_composed",
+            "method_name": "sys_2_continue_composed",
             "compose_k": 2,
             "use_async": True,
             "num_samples": 2,

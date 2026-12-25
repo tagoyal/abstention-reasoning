@@ -87,7 +87,7 @@ class ComposedPromptsTests(unittest.TestCase):
         for p in problems:
             p["hint_exprs"] = [f"({p['index']} + 0)", f"{p['index']} + 1"]
         save_json(partition, problems)
-        output = create_prompts("countdown", method_name="method_b_composed", split_name="rl_val", compose_k=2)
+        output = create_prompts("countdown", method_name="sys_2_continue_composed", split_name="rl_val", compose_k=2)
         gt = load_parquet_records(output)[0]["ground_truth"]
         # Countdown's last hint is already the full expression.
         self.assertEqual(list(gt["hint_exprs"]), [f"{i} + 1" for i in gt["source_indices"]])
@@ -164,7 +164,7 @@ class ComposedPromptsTests(unittest.TestCase):
     def test_stitch_rejects_subpart_request_methods(self):
         save_json(self.data_root / "countdown" / "problems" / "sft_train.json", countdown_problems(2))
         with self.assertRaises(ValueError):
-            stitch_composed_sft("countdown", "method_b_composed", 2, "sft_train", self.data_root / "x.json")
+            stitch_composed_sft("countdown", "sys_2_continue_composed", 2, "sft_train", self.data_root / "x.json")
 
     def test_ac_expands_fixed_groups_into_every_hint_subset_on_all_splits(self):
         for split in ("sft_train", "sft_val", "rl_train", "rl_val", "eval"):
