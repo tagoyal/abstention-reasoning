@@ -3,12 +3,12 @@
 # answered in <answer_i> tags; mid-thought the model may write <request>i</request> to get
 # subpart i's complete solution (once per subpart). math, countdown and leetcode.
 #   create_prompts -> sft_generate -> train_sft -> train_rl -> evaluate
-# train_sft starts from a trained no_hint_reference RL model (INIT_RUN_ID), as
-# run_pipeline_sys_2_continue.sh and run_pipeline_hint_reference_composed.sh do.
+# train_sft starts from a trained RL model (INIT_METHOD/INIT_RUN_ID), by default the
+# composed no_hint_reference baseline, as run_pipeline_sys_2_continue.sh starts from no_hint_reference.
 #
 # Usage: bash run_pipeline_sys_2_continue_composed.sh KEY=VALUE ...
 #   e.g. bash run_pipeline_sys_2_continue_composed.sh TASK=math MODEL=qwen3-4b \
-#          HF_MODEL=Qwen/Qwen3-4B DATA_NAME=math_o2 INIT_RUN_ID=12_09-no_hint_reference-qwen3-4b \
+#          HF_MODEL=Qwen/Qwen3-4B DATA_NAME=math_o2 INIT_RUN_ID=12_20-no_hint_reference_composed-qwen3-4b-k2-stitched-mean \
 #          GPUS=2 PIPELINE=create_prompts,sft_generate,train_sft,train_rl,evaluate
 # All arguments are named; keys are case-insensitive. Required:
 #   TASK=NAME                math, countdown or leetcode
@@ -16,8 +16,10 @@
 #   HF_MODEL=HF_ID           Hugging Face base model (recorded in the banner only)
 #   DATA_NAME=NAME           data/models namespace (e.g. math_o2)
 # Required with train_sft:
-#   INIT_RUN_ID=ID           no_hint_reference RL run folder train_sft starts from, i.e.
-#                            models/<DATA_NAME>/no_hint_reference_rl/<INIT_RUN_ID>/model
+#   INIT_RUN_ID=ID           INIT_METHOD RL run folder train_sft starts from, i.e.
+#                            models/<DATA_NAME>/<INIT_METHOD>_rl/<INIT_RUN_ID>/model
+#   INIT_METHOD=NAME         method of the INIT_RUN_ID run (default: no_hint_reference_composed;
+#                            no_hint_reference for the single-problem baseline)
 # Optional:
 #   PIPELINE=STEP[,STEP...]  steps to run (default: train_rl). They always run in pipeline
 #                            order: create_prompts, sft_generate, train_sft, train_rl, evaluate.
@@ -52,13 +54,14 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/method_paths.sh"
 
-usage() { sed -n '2,50p' "$0" >&2; exit 1; }
+usage() { sed -n '2,52p' "$0" >&2; exit 1; }
 
 TASK=""
 MODEL=""
 HF_MODEL=""
 DATA_NAME=""
 INIT_RUN_ID=""
+INIT_METHOD=no_hint_reference_composed
 PIPELINE="train_rl"
 COMPOSE_K=2
 GEN_MODEL="Qwen/Qwen3-14B"
@@ -88,6 +91,7 @@ for arg in "$@"; do
     HF_MODEL) HF_MODEL="${value}" ;;
     DATA_NAME) DATA_NAME="${value}" ;;
     INIT_RUN_ID) INIT_RUN_ID="${value}" ;;
+    INIT_METHOD) INIT_METHOD="${value}" ;;
     PIPELINE) PIPELINE="${value}" ;;
     COMPOSE_K) COMPOSE_K="${value}" ;;
     GEN_MODEL) GEN_MODEL="${value}" ;;
@@ -165,12 +169,12 @@ echo "=== SFT data: ${DS_DIR}/{sft_train,sft_val}__${METHOD}__${SFT_DESC}.json (
 
 if wants train_sft; then
   if [[ -z "${INIT_RUN_ID}" ]]; then
-    echo "train_sft needs INIT_RUN_ID=<no_hint_reference RL run folder> under models/${DATA_NAME}/" >&2
+    echo "train_sft needs INIT_RUN_ID=<${INIT_METHOD} RL run folder> under models/${DATA_NAME}/" >&2
     exit 1
   fi
-  INIT_MODEL="$(method_model_path "${DATA_NAME}" no_hint_reference rl "${INIT_RUN_ID}")"
+  INIT_MODEL="$(method_model_path "${DATA_NAME}" "${INIT_METHOD}" rl "${INIT_RUN_ID}")"
   if [[ ! -e "${INIT_MODEL}" ]]; then
-    echo "no_hint_reference RL model not found: ${INIT_MODEL}" >&2
+    echo "${INIT_METHOD} RL model not found: ${INIT_MODEL}" >&2
     exit 1
   fi
   echo "=== train_sft starts from ${INIT_MODEL}"

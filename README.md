@@ -408,7 +408,7 @@ response, a bad answer block or a grammar violation drops the sample. Generate
 and evaluate need `--async`; evaluate reports hint and malformed rates.
 
 ```bash
-bash launch_scripts/run_pipeline_sys_2_continue_composed.sh TASK=math MODEL=qwen3-4b HF_MODEL=Qwen/Qwen3-4B DATA_NAME=math_o2 INIT_RUN_ID=12_09-no_hint_reference-qwen3-4b
+bash launch_scripts/run_pipeline_sys_2_continue_composed.sh TASK=math MODEL=qwen3-4b HF_MODEL=Qwen/Qwen3-4B DATA_NAME=math_o2 INIT_RUN_ID=12_20-no_hint_reference_composed-qwen3-4b-k2-stitched-mean
 ```
 
 ### Method E: prefix-success training
